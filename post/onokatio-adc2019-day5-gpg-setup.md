@@ -32,7 +32,7 @@ master keyは主にsubkeyへ署名するためにだけ使用し、普段の操�
 
 参考。
 
-自分が書いた過去のブログ : https://blog.katio.net/page/Yubikey  
+自分が書いた過去のブログ : https://qiita.com/onokatio/items/597ec54bd8654d3a7c25  
 ArchWiki : https://wiki.archlinux.jp/index.php/GnuPG  
 https://text.baldanders.info/openpgp/gnupg-cheat-sheet/
 
