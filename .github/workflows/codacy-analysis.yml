@@ -42,6 +42,13 @@ jobs:
           # This will handover control about PR rejection to the GitHub side
           max-allowed-issues: 2147483647
       
+      # upload-sarif rejects multiple runs sharing a category, so give each run its own
+      - name: Assign a unique category to each SARIF run
+        run: |
+          jq '.runs |= ([group_by(.tool.driver.name)[] | to_entries[]
+            | .value + {automationDetails: {id: "codacy/\(.value.tool.driver.name)/\(.key)/"}}])' results.sarif > results.tmp
+          mv results.tmp results.sarif
+
       # Upload the SARIF file generated in the previous step
       - name: Upload SARIF results file
         uses: github/codeql-action/upload-sarif@v4
