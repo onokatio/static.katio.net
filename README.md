@@ -4,6 +4,7 @@
 
 - /markdown/ : markdown files
 - /image/ : image files
+- /qiita.json : title, date and URL of articles published on Qiita
 - /dynamic/ : dynamic static files. generate by dynamic.js
 - /dynamic.js : generate dynamic content. (markdownlist)
 
