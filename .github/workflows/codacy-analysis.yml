@@ -42,11 +42,16 @@ jobs:
           # This will handover control about PR rejection to the GitHub side
           max-allowed-issues: 2147483647
       
-      # upload-sarif rejects multiple runs sharing a category, so give each run its own
-      - name: Assign a unique category to each SARIF run
+      # upload-sarif rejects multiple runs sharing a category, and Codacy emits one run
+      # per tool and language in no fixed order, so merge them into one run per tool.
+      # The merged rules invalidate the optional index fields, so they are dropped.
+      - name: Merge SARIF runs of the same tool
         run: |
-          jq '.runs |= ([group_by(.tool.driver.name)[] | to_entries[]
-            | .value + {automationDetails: {id: "codacy/\(.value.tool.driver.name)/\(.key)/"}}])' results.sarif > results.tmp
+          jq '.runs |= [group_by(.tool.driver.name)[] | . as $runs | .[0]
+            | .tool.driver.rules = ([$runs[].tool.driver.rules[]?] | unique_by(.id))
+            | .results = [$runs[].results[]? | del(.ruleIndex, .locations[]?.physicalLocation.artifactLocation.index)]
+            | .artifacts = ([$runs[].artifacts[]?] | unique)
+            | .automationDetails = {id: "codacy/\(.tool.driver.name)/"}]' results.sarif > results.tmp
           mv results.tmp results.sarif
 
       # Upload the SARIF file generated in the previous step
