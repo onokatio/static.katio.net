@@ -44,6 +44,9 @@ fs.readdir('./post')
 
 				return {  filename: filename, title: title, summary: content.slice(0,200), metadata: metadata }
 			})
+			// Qiita articles are not stored here. Only link to the originals.
+			const qiita = JSON.parse(require('fs').readFileSync('./qiita.json', 'utf-8'))
+			summaries.push( ...qiita.map( ({title,date,url}) => ({ title, url, metadata: { date } }) ) )
 			summaries.sort( (item1,item2) => {
 				/*
 				 * a < b : 1
@@ -64,7 +67,7 @@ fs.readdir('./post')
 			json = JSON.stringify(summaries)
 			fs.writeFile('dynamic/markdownlist', json)
 
-			const summarySitemap = (summaries.map( (item) => {
+			const summarySitemap = (summaries.filter( (item) => item.url === undefined ).map( (item) => {
 				const lastmod = item.metadata.date == undefined ? '2019-01-01' : moment(item.metadata.date, "YYYY-MM-DD HH:mm:ss z").format('YYYY-MM-DD')
 				return { url: {
 						loc: 'https://blog.katio.net/page/' + item.filename.replace(/\.md$/,''),
